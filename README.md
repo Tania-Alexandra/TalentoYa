@@ -96,14 +96,18 @@ Cada microservicio tiene una base H2 en memoria configurada con JPA/Hibernate. P
 
 Los datos en memoria se pierden al detener el servicio.
 
-## 7. Endpoints, Swagger y Postman (IE1 e IE3)
+## 7. Endpoints, Swagger y Postman (IE4 e IE5)
 
 Con el servicio en ejecución:
 
 * **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 * **Especificación OpenAPI:** `http://localhost:8080/v3/api-docs`
 
-No hay actualmente una colección Postman incluida en el repositorio. Los endpoints CRUD pueden probarse desde Swagger UI.
+El repositorio incluye una suite completa de pruebas en Postman (casos exitosos CRUD, relación `@OneToMany`/`@ManyToOne` de habilidades, flujo SQS y manejo de errores `400`, `401`, `403` y `404`):
+
+* **Colección:** [`postman/TalentoYa.postman_collection.json`](postman/TalentoYa.postman_collection.json) (8 carpetas, 71 peticiones con assertions automáticos).
+* **Entorno Local / Swarm:** [`postman/TalentoYa-Local-Swarm.postman_environment.json`](postman/TalentoYa-Local-Swarm.postman_environment.json) (`http://localhost:8090` vía API Gateway).
+* **Entorno Cloud AWS:** [`postman/TalentoYa-Cloud-AWS.postman_environment.json`](postman/TalentoYa-Cloud-AWS.postman_environment.json) (para Amazon API Gateway).
 
 ## 8. Patrones y Drivers de Arquitectura
 
