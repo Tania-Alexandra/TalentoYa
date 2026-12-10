@@ -16,3 +16,10 @@ Característica: Servicio Perfiles (microservicio perfiles del caso caso02)
     Cuando elimino el "perfil"
     Entonces la eliminación responde con código 204
     Y al consultar el "perfil" eliminado responde 404
+
+  Escenario: gestión de habilidades asociadas a un perfil (relación OneToMany/ManyToOne)
+    Dado un nuevo "perfil" con nombre "Tania Gaete"
+    Cuando agrego la habilidad "Spring Boot" con nivel "Avanzado" al perfil
+    Entonces el perfil contiene la habilidad "Spring Boot"
+    Cuando elimino esa habilidad del perfil
+    Y el perfil ya no tiene habilidades registradas
