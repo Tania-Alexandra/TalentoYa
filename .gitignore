@@ -1,1 +1,26 @@
-ms/
+# Build outputs (Maven / Java)
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+
+# Logs
+*.log
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# AWS SAM / Local env
+.aws-sam/
+.env
+.env.*
