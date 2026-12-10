@@ -13,11 +13,17 @@ try {
     $env:IMAGE_TAG = $Tag
 
     Write-Host "Construyendo imagenes ($Registry/jv0101-caso02-*:$Tag)..." -ForegroundColor Cyan
-    docker compose -f docker-compose.yml -f docker-compose.build.yml build
+    docker compose --parallel 1 -f docker-compose.yml -f docker-compose.build.yml build
+    if ($LASTEXITCODE -ne 0) {
+        throw "La construccion de imagenes fallo con codigo $LASTEXITCODE."
+    }
 
     if ($Push) {
         Write-Host "Publicando imagenes en $Registry..." -ForegroundColor Cyan
         docker compose -f docker-compose.yml -f docker-compose.build.yml push
+        if ($LASTEXITCODE -ne 0) {
+            throw "La publicacion de imagenes fallo con codigo $LASTEXITCODE."
+        }
     }
 
     Write-Host "Imagenes listas:" -ForegroundColor Green

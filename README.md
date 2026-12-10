@@ -39,7 +39,8 @@ Cada microservicio incluye su propio `pom.xml`, Maven Wrapper (`mvnw`), configur
 * **Java JDK:** Versión 21 LTS.
 * **Maven:** Apache Maven 3.9+ o el Maven Wrapper `./mvnw` incluido en cada microservicio.
 * **Git:** Versión 2.x o superior.
-* **Base de datos local:** H2 en memoria, configurada por microservicio.
+* **Base de datos para pruebas/local standalone:** H2 en memoria.
+* **Base de datos del stack local Swarm:** PostgreSQL 16 en Docker, con volumen persistente y una base independiente por microservicio.
 
 ## 5. Despliegue y Ejecución Local (IE10)
 
@@ -84,17 +85,20 @@ Para ejecutar todos los microservicios simultáneamente, cada uno usa un puerto 
 
 En ejecución local, el puerto se puede cambiar con la variable de entorno `PORT`. Docker Compose publica cada servicio en el puerto de la tabla y conserva el puerto interno `8080`; para personalizar el puerto publicado, usa una variable específica: `PERFILES_PORT`, `HISTORIAL_PORT`, `POSTULACIONES_PORT`, `BUSQUEDA_PORT`, `NOTIFICACIONES_PORT`, `MENSAJERIA_PORT` o `FACTURACION_PORT`.
 
-## 6. Persistencia y Consola H2 (IE4 e IE5)
+## 6. Persistencia y Bases de Datos (IE4 e IE5)
 
-Cada microservicio tiene una base H2 en memoria configurada con JPA/Hibernate. Para perfiles, con el servicio en ejecución:
+Al ejecutar un microservicio directamente con Maven o correr las pruebas, se usa H2 en memoria. Esos datos se pierden al detener el proceso.
 
-* **Consola:** `http://localhost:8080/h2-console` (Perfiles; usa el puerto correspondiente para los demás microservicios)
-* **Driver:** `org.h2.Driver`
-* **JDBC URL:** `jdbc:h2:mem:perfilesdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE`
-* **Usuario:** `sa`
-* **Contraseña:** vacía
+El despliegue local de Swarm usa PostgreSQL 16. Los siete microservicios comparten la instancia PostgreSQL, pero cada uno tiene su propia base de datos. Un volumen Docker conserva los datos aunque se recreen los contenedores o se elimine el stack. La contraseña local se configura en `.env`, que está excluido de Git; no uses una contraseña de producción en este entorno.
 
-Los datos en memoria se pierden al detener el servicio.
+El script de despliegue lee `POSTGRES_PASSWORD` desde `.env`. Para preparar el archivo en Windows:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Define una contraseña local en `.env` y utiliza la misma al volver a desplegar sobre el volumen existente. La base PostgreSQL no publica un puerto al host; solo los microservicios de la red Swarm se conectan a ella.
 
 ## 7. Endpoints, Swagger y Postman (IE4 e IE5)
 
@@ -121,7 +125,7 @@ Los siguientes elementos forman parte de los drivers y patrones definidos para l
 
 ## 9. Despliegue Distribuido con Docker Swarm (EP03 - IE3, IE7, IE8, IE9)
 
-El repositorio incluye un [`docker-compose.yml`](docker-compose.yml) global adaptado a **Docker Swarm** (sin directivas incompatibles como `build` o `container_name`, con red `overlay`, límites de recursos, políticas de actualización *zero-downtime* y réplicas configurables), junto con [`docker-compose.build.yml`](docker-compose.build.yml) para construir las 7 imágenes y scripts de administración en [`scripts/swarm/`](scripts/swarm/).
+El repositorio incluye un [`docker-compose.yml`](docker-compose.yml) global adaptado a **Docker Swarm**, un [`docker-compose.local-postgres.yml`](docker-compose.local-postgres.yml) para la persistencia PostgreSQL del despliegue local y [`docker-compose.build.yml`](docker-compose.build.yml) para construir las 7 imágenes de microservicios. Los scripts de administración están en [`scripts/swarm/`](scripts/swarm/).
 
 ### 9.1. Construir las imágenes Docker
 
@@ -177,6 +181,8 @@ Este paso ejecuta `docker swarm init`, crea la red `overlay` (`talentoya-net`) e
 
 ### 9.4. Desplegar los servicios distribuidos (`docker stack deploy`)
 
+Antes del primer despliegue local, crea `.env` a partir de `.env.example` y define `POSTGRES_PASSWORD`. El despliegue combina el archivo Swarm base con el overlay local PostgreSQL; el pipeline cloud continúa usando únicamente el archivo base.
+
 ```bash
 # Linux / macOS / Git Bash
 ./scripts/swarm/03-deploy-stack.sh
@@ -185,10 +191,12 @@ Este paso ejecuta `docker swarm init`, crea la red `overlay` (`talentoya-net`) e
 .\scripts\swarm\03-deploy-stack.ps1
 ```
 
+El overlay local publica Perfiles en el puerto `8180` para evitar conflictos comunes con otros servidores que ocupan `8080`. Puedes cambiarlo con `PERFILES_PORT` si ese puerto también está ocupado.
+
 Comandos útiles de verificación:
 
 ```bash
-docker stack services talentoya               # Estado y réplicas (ej. 2/2) de los 7 servicios
+docker stack services talentoya               # Estado y réplicas de los servicios del stack
 docker stack ps talentoya                     # Distribución de tareas/contenedores por nodo
 docker service logs -f talentoya_postulaciones-svc
 ```
