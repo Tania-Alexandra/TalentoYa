@@ -13,6 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import cl.duoc.jv0101.caso02.perfiles.model.Habilidad;
 import cl.duoc.jv0101.caso02.perfiles.model.Perfil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +27,7 @@ public class PerfilSteps {
     private TestRestTemplate rest;
 
     private Long id;
+    private Long habilidadId;
     private ResponseEntity<Perfil> respuesta;
     private ResponseEntity<Void> respuestaVoid;
 
@@ -100,5 +102,40 @@ public class PerfilSteps {
     public void consultarEliminado(String recurso, int codigo) {
         ResponseEntity<Perfil> noExiste = rest.getForEntity(url() + "/" + id, Perfil.class);
         assertThat(noExiste.getStatusCode().value()).isEqualTo(codigo);
+    }
+
+    @When("agrego la habilidad {string} con nivel {string} al perfil")
+    public void agregarHabilidad(String nombreHabilidad, String nivel) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<Map<String, String>> request = new HttpEntity<>(
+                Map.of("nombre", nombreHabilidad, "nivel", nivel), headers);
+        ResponseEntity<Habilidad> creada = rest.postForEntity(
+                url() + "/" + id + "/habilidades", request, Habilidad.class);
+        assertThat(creada.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        habilidadId = creada.getBody().getId();
+    }
+
+    @Then("el perfil contiene la habilidad {string}")
+    public void perfilContieneHabilidad(String nombreHabilidad) {
+        ResponseEntity<Habilidad[]> habilidades = rest.getForEntity(
+                url() + "/" + id + "/habilidades", Habilidad[].class);
+        assertThat(habilidades.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(habilidades.getBody()).extracting(Habilidad::getNombre).contains(nombreHabilidad);
+    }
+
+    @When("elimino esa habilidad del perfil")
+    public void eliminarHabilidadDelPerfil() {
+        respuestaVoid = rest.exchange(
+                url() + "/" + id + "/habilidades/" + habilidadId, HttpMethod.DELETE, null, Void.class);
+        assertThat(respuestaVoid.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Then("el perfil ya no tiene habilidades registradas")
+    public void perfilSinHabilidades() {
+        ResponseEntity<Habilidad[]> habilidades = rest.getForEntity(
+                url() + "/" + id + "/habilidades", Habilidad[].class);
+        assertThat(habilidades.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(habilidades.getBody()).isEmpty();
     }
 }

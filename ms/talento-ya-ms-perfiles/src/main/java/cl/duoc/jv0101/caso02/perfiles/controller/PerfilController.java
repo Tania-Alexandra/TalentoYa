@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import cl.duoc.jv0101.caso02.perfiles.model.Habilidad;
 import cl.duoc.jv0101.caso02.perfiles.model.Perfil;
 import cl.duoc.jv0101.caso02.perfiles.service.PerfilService;
 
@@ -51,6 +52,27 @@ public class PerfilController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         return service.delete(id) ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/{perfilId}/habilidades")
+    public ResponseEntity<List<Habilidad>> listarHabilidades(@PathVariable Long perfilId) {
+        return service.findHabilidadesByPerfilId(perfilId).map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{perfilId}/habilidades")
+    public ResponseEntity<Habilidad> agregarHabilidad(@PathVariable Long perfilId,
+            @Valid @RequestBody Habilidad habilidad) {
+        return service.addHabilidad(perfilId, habilidad)
+                .map(creada -> ResponseEntity.status(HttpStatus.CREATED).body(creada))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{perfilId}/habilidades/{habilidadId}")
+    public ResponseEntity<Void> eliminarHabilidad(@PathVariable Long perfilId,
+            @PathVariable Long habilidadId) {
+        return service.deleteHabilidad(perfilId, habilidadId) ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
     }
 }
