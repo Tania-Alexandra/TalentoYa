@@ -91,6 +91,8 @@ Al ejecutar un microservicio directamente con Maven o correr las pruebas, se usa
 
 El despliegue local de Swarm usa PostgreSQL 16. Los siete microservicios comparten la instancia PostgreSQL, pero cada uno tiene su propia base de datos. Un volumen Docker conserva los datos aunque se recreen los contenedores o se elimine el stack. La contraseña local se configura en `.env`, que está excluido de Git; no uses una contraseña de producción en este entorno.
 
+Para el entorno local, cada pool Hikari se limita a 4 conexiones (1 mínima) para no agotar los cupos de PostgreSQL al escalar réplicas. Las actualizaciones de estos servicios usan `stop-first` para no duplicar temporalmente los pools durante el reinicio.
+
 El script de despliegue lee `POSTGRES_PASSWORD` desde `.env`. Para preparar el archivo en Windows:
 
 ```powershell

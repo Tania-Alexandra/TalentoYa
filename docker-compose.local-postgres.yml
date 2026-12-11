@@ -51,10 +51,14 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
     deploy:
       replicas: ${PERFILES_REPLICAS:-1}
+      update_config:
+        order: stop-first
 
   historial-svc:
     environment:
@@ -62,8 +66,13 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
+    deploy:
+      update_config:
+        order: stop-first
 
   postulaciones-svc:
     environment:
@@ -71,10 +80,14 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
     deploy:
       replicas: ${POSTULACIONES_REPLICAS:-1}
+      update_config:
+        order: stop-first
 
   busqueda-ofertas-svc:
     environment:
@@ -82,10 +95,14 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
     deploy:
       replicas: ${BUSQUEDA_REPLICAS:-1}
+      update_config:
+        order: stop-first
 
   notificaciones-svc:
     environment:
@@ -93,8 +110,13 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
+    deploy:
+      update_config:
+        order: stop-first
 
   mensajeria-svc:
     environment:
@@ -102,8 +124,13 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
+    deploy:
+      update_config:
+        order: stop-first
 
   facturacion-svc:
     environment:
@@ -111,8 +138,13 @@ services:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_USERNAME: talentoya
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_H2_CONSOLE_ENABLED: "false"
+    deploy:
+      update_config:
+        order: stop-first
 
 configs:
   postgres-init:
