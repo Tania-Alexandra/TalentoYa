@@ -24,3 +24,4 @@ Thumbs.db
 .aws-sam/
 .env
 .env.*
+!.env.example

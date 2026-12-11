@@ -1,0 +1,15 @@
+﻿Validacion local TalentoYa - 2026-12-11 04:18:14 -03:00
+Resultado: correcta
+Endpoint Perfiles: http://localhost:8180/api/perfiles/1 - HTTP OK, id=1
+PostgreSQL perfiles: 1|Prueba persistencia PostgreSQL
+Sesiones PostgreSQL observadas: 50 (limite configurado: 100)
+Servicios Swarm:
+talentoya_api-gateway 2/2
+talentoya_busqueda-ofertas-svc 1/1
+talentoya_facturacion-svc 1/1
+talentoya_historial-svc 1/1
+talentoya_mensajeria-svc 1/1
+talentoya_notificaciones-svc 1/1
+talentoya_perfiles-svc 2/2
+talentoya_postgres-db 1/1
+talentoya_postulaciones-svc 1/1
